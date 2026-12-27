@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kalahari Manor — v0.1.0-alpha #1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sand-light: #fdf6e9;
+      --sand-warm: #f5dfb8;
+      --terracotta: #d96b43;
+      --terracotta-dark: #a64625;
+      --espresso: #2b1d16;
+      --espresso-soft: #4a3529;
+      --gold: #f0a830;
+      --sage: #5c7a52;
+      --sky-top: #f28444;
+      --sky-mid: #f7b863;
+      --sky-low: #fde4a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(240, 168, 48, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(217, 107, 67, 0.22), transparent 50%),
+        linear-gradient(160deg, #1b120e 0%, #2d1e17 50%, #19100c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: var(--espresso);
+      overflow-x: hidden;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      height: 100dvh;
+      background: linear-gradient(180deg, #fdf5e6 0%, #f6e2be 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 480px) {
+      body { padding: 20px; }
+      .phone-frame {
+        height: min(860px, 94vh);
+        border-radius: 38px;
+        border: 8px solid #120c09;
+        box-shadow:
+          0 0 0 2px rgba(240, 168, 48, 0.25),
+          0 35px 90px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
+
+    .game-btn {
+      position: relative;
+      border: 2px solid #2b1d16;
+      border-radius: 18px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .game-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .game-btn:active { transform: translateY(3px) scale(0.985); }
+
+    .btn-forage {
+      background: linear-gradient(180deg, #f39c38 0%, #d96b27 100%);
+      box-shadow: 0 5px 0 #7f3812, 0 8px 16px rgba(127, 56, 18, 0.3);
+      color: #fffdf7;
+    }
+    .btn-forage:active { box-shadow: 0 2px 0 #7f3812, 0 4px 8px rgba(127, 56, 18, 0.25); }
+
+    .btn-guard {
+      background: linear-gradient(180deg, #6e945f 0%, #48683d 100%);
+      box-shadow: 0 5px 0 #2b4024, 0 8px 16px rgba(43, 64, 36, 0.3);
+      color: #fffdf7;
+    }
+    .btn-guard:active { box-shadow: 0 2px 0 #2b4024, 0 4px 8px rgba(43, 64, 36, 0.25); }
+
+    .btn-scout {
+      background: linear-gradient(180deg, #d96b43 0%, #b04322 100%);
+      box-shadow: 0 5px 0 #66230f, 0 8px 16px rgba(102, 35, 15, 0.3);
+      color: #fffdf7;
+    }
+    .btn-scout:active { box-shadow: 0 2px 0 #66230f, 0 4px 8px rgba(102, 35, 15, 0.25); }
+
+    .btn-ping {
+      background: linear-gradient(180deg, #3c2a21 0%, #241813 100%);
+      box-shadow: 0 4px 0 #0f0906, 0 6px 12px rgba(0, 0, 0, 0.25);
+      color: #fde4a8;
+    }
+    .btn-ping:active { box-shadow: 0 1px 0 #0f0906; }
+
+    @keyframes floatPop {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      25% { transform: translate(-50%, -18px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.96); }
+    }
+
+    .floating-popup {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid #2b1d16;
+      background: #fffaf0;
+      color: #2b1d16;
+      box-shadow: 0 4px 10px rgba(43, 29, 22, 0.25);
+      animation: floatPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    @keyframes sentryBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .meerkat-bob { animation: sentryBob 3.2s ease-in-out infinite; }
+    .meerkat-bob-delay { animation: sentryBob 2.6s ease-in-out infinite 0.5s; }
+
+    @keyframes sunPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .sun-glow {
+      transform-origin: 200px 68px;
+      animation: sunPulse 5s ease-in-out infinite;
+    }
+
+    @keyframes cardPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    .card-hit { animation: cardPulse 0.22s ease; }
+
+    .scroll-clean::-webkit-scrollbar { width: 5px; }
+    .scroll-clean::-webkit-scrollbar-track { background: transparent; }
+    .scroll-clean::-webkit-scrollbar-thumb {
+      background: rgba(74, 53, 41, 0.28);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" id="appRoot">
+    <header class="px-3.5 pt-3 pb-2.5 bg-[#2b1d16] text-[#fdf6e9] border-b-2 border-[#f0a830]/40 shrink-0">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#f0a830] to-[#d96b43] flex items-center justify-center border border-[#fde4a8]/60 shadow-inner shrink-0">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+              <circle cx="12" cy="12" r="9" fill="#2b1d16" fill-opacity="0.2"/>
+              <path d="M9 19v-5.5c0-1.5.7-2.8 1.5-3.8-.3-.7-.4-1.6-.1-2.5.4-1.2 1.5-2 2.7-1.9 1.2.1 2.1 1 2.4 2.2.2.8.1 1.6-.2 2.3.8 1 1.3 2.2 1.3 3.7V19" stroke="#fff7e6" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12.2" cy="7.5" r="0.9" fill="#fff7e6"/>
+              <circle cx="14.2" cy="7.5" r="0.9" fill="#fff7e6"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display font-bold text-base leading-tight tracking-wide truncate text-[#fde4a8]">Kalahari Manor</h1>
+            <p id="buildBadge" class="text-[10px] font-semibold tracking-wider uppercase text-[#f5dfb8]/75">v0.1.0-alpha #1</p>
+          </div>
+        </div>
+        <div id="deviceBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#4a3529] border border-[#f0a830]/40 text-[#fde4a8] flex items-center gap-1.5 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="deviceLabel">Detecting…</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-[#3d2a20] rounded-xl px-2.5 py-1.5 border border-[#f5dfb8]/15 flex items-center justify-between">
+          <div><div class="text-[9px] uppercase tracking-wider font-bold text-[#f5dfb8]/65">Food</div><div id="resFood" class="font-display font-bold text-base leading-none text-[#f7b863] mt-0.5">24</div></div>
+          <span class="text-base" aria-hidden="true">🦂</span>
+        </div>
+        <div class="bg-[#3d2a20] rounded-xl px-2.5 py-1.5 border border-[#f5dfb8]/15 flex items-center justify-between">
+          <div><div class="text-[9px] uppercase tracking-wider font-bold text-[#f5dfb8]/65">Morale</div><div id="resMorale" class="font-display font-bold text-base leading-none text-emerald-300 mt-0.5">78%</div></div>
+          <span class="text-base" aria-hidden="true">☀️</span>
+        </div>
+        <div class="bg-[#3d2a20] rounded-xl px-2.5 py-1.5 border border-[#f5dfb8]/15 flex items-center justify-between">
+          <div><div class="text-[9px] uppercase tracking-wider font-bold text-[#f5dfb8]/65">Territory</div><div id="resTerritory" class="font-display font-bold text-base leading-none text-[#ff9f7f] mt-0.5">3</div></div>
+          <span class="text-base" aria-hidden="true">🏜️</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto scroll-clean px-3.5 py-3 space-y-3 relative" id="mainViewport">
+      <section id="tabBurrow" class="space-y-3">
+        <div id="burrowCard" class="rounded-3xl border-2 border-[#2b1d16] bg-[#fffaf0] overflow-hidden shadow-[0_6px_0_rgba(43,29,22,0.18)] relative">
+          <div class="relative h-40 w-full overflow-hidden">
+            <svg viewBox="0 0 400 180" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d95f36" />
+                  <stop offset="50%" stop-color="#f2a04f" />
+                  <stop offset="100%" stop-color="#fde4a8" />
+                </linearGradient>
+                <linearGradient id="kDuneFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c96f40" />
+                  <stop offset="100%" stop-color="#a8522d" />
+                </linearGradient>
+                <linearGradient id="kDuneNear" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e39d52" />
+                  <stop offset="100%" stop-color="#b85d32" />
+                </linearGradient>
+              </defs>
+              <rect width="400" height="180" fill="url(#kSky)" />
+              <circle cx="200" cy="68" r="38" fill="#fff3c4" opacity="0.32" class="sun-glow" />
+              <circle cx="200" cy="68" r="26" fill="#fff6d6" />
+              <g fill="#6d331f" opacity="0.65">
+                <rect x="64" y="88" width="4" height="24" rx="1" />
+                <ellipse cx="66" cy="86" rx="22" ry="6" />
+                <ellipse cx="56" cy="88" rx="10" ry="3.5" />
+                <rect x="330" y="96" width="3" height="18" rx="1" />
+                <ellipse cx="331" cy="95" rx="16" ry="4.5" />
+              </g>
+              <path d="M0 118 Q95 92 195 112 T400 105 L400 180 L0 180 Z" fill="url(#kDuneFar)" />
+              <path d="M0 138 Q120 118 210 132 T400 128 L400 180 L0 180 Z" fill="url(#kDuneNear)" />
+              <ellipse cx="205" cy="148" rx="34" ry="12" fill="#8f4222" />
+              <ellipse cx="205" cy="151" rx="22" ry="8" fill="#2b1d16" />
+              <g stroke="#5e3a1e" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7">
+                <path d="M40 148 Q38 134 33 130 M40 148 Q43 132 47 128 M40 148 Q40 136 40 126" />
+                <path d="M348 144 Q346 132 341 128 M348 144 Q352 130 357 126" />
+              </g>
+              <g class="meerkat-bob" transform="translate(158, 92)">
+                <ellipse cx="14" cy="48" rx="10" ry="3" fill="#5e2a14" opacity="0.35" />
+                <path d="M8 43 Q2 44 2 48" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                <path d="M9 45 C7 35 8 24 11 18 C12 15 17 15 18 18 C21 25 21 36 18 45 Z" fill="#c79558" stroke="#2b1d16" stroke-width="1.8" />
+                <ellipse cx="15" cy="31" rx="3.2" ry="8" fill="#f3dfb8" />
+                <circle cx="15" cy="14" r="6" fill="#d3a368" stroke="#2b1d16" stroke-width="1.8" />
+                <ellipse cx="18" cy="13.5" rx="2.1" ry="1.4" fill="#2b1d16" />
+                <circle cx="21" cy="14.2" r="1.2" fill="#2b1d16" />
+                <circle cx="11" cy="11.5" r="1.5" fill="#2b1d16" />
+                <path d="M10.5 19.5 Q14.5 21.5 18.5 19.5" stroke="#d93829" stroke-width="2.2" fill="none" stroke-linecap="round" />
+              </g>
+              <g class="meerkat-bob-delay" transform="translate(242, 108) scale(0.82)">
+                <ellipse cx="14" cy="48" rx="9" ry="3" fill="#5e2a14" opacity="0.35" />
+                <path d="M8 43 Q3 45 2 48" stroke="#6b4423" stroke-width="3" stroke-linecap="round" fill="none" />
+                <path d="M9 45 C7 35 8 24 11 18 C12 15 17 15 18 18 C21 25 21 36 18 45 Z" fill="#b8844c" stroke="#2b1d16" stroke-width="2" />
+                <ellipse cx="14" cy="31" rx="3" ry="7.5" fill="#f3dfb8" />
+                <circle cx="13.5" cy="14" r="6" fill="#c79558" stroke="#2b1d16" stroke-width="2" />
+                <ellipse cx="10.5" cy="13.5" rx="2" ry="1.4" fill="#2b1d16" />
+                <circle cx="7.5" cy="14.2" r="1.2" fill="#2b1d16" />
+              </g>
+            </svg>
+
+            <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#2b1d16]/80 backdrop-blur-sm text-[#fde4a8] text-[10px] font-bold uppercase tracking-wider border border-[#fde4a8]/30 flex items-center gap-1.5">
+              <span>👑</span><span>Matriarch: Flower</span>
+            </div>
+            <div id="clanStatusBadge" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider border border-[#2b1d16] shadow-sm">Vigilant</div>
+            <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between">
+              <div class="bg-[#fffaf0]/92 backdrop-blur-sm px-3 py-1 rounded-xl border border-[#2b1d16]/80 shadow-sm">
+                <div class="text-[9px] uppercase tracking-wider font-extrabold text-[#a64625]">Whiskers Clan</div>
+                <div class="font-display font-bold text-sm text-[#2b1d16] leading-tight">Kuruman Main Burrow</div>
+              </div>
+              <div class="bg-[#2b1d16]/85 text-[#f7b863] px-2.5 py-1 rounded-xl text-[10px] font-bold border border-[#f0a830]/40">
+                Day <span id="dayCount">1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-2.5 bg-[#fff4df] border-t-2 border-[#2b1d16]/15 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5 font-semibold text-[#4a3529]">
+              <span>🛡️</span><span>Sentry: <strong id="sentryLevel" class="text-[#2b1d16]">Steady</strong></span>
+            </div>
+            <div class="text-[11px] font-bold text-[#a64625]">Session Actions: <span id="actionCount">0</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" id="btnForage" class="game-btn btn-forage p-3 flex flex-col items-center justify-center text-center min-h-[88px]">
+            <span class="text-2xl leading-none mb-1.5" aria-hidden="true">🦂</span>
+            <span class="font-display font-bold text-sm leading-tight">Forage</span>
+            <span class="text-[10px] font-semibold opacity-90 mt-0.5">+Food</span>
+          </button>
+          <button type="button" id="btnGuard" class="game-btn btn-guard p-3 flex flex-col items-center justify-center text-center min-h-[88px]">
+            <span class="text-2xl leading-none mb-1.5" aria-hidden="true">🦅</span>
+            <span class="font-display font-bold text-sm leading-tight">Sentry Guard</span>
+            <span class="text-[10px] font-semibold opacity-90 mt-0.5">+Morale</span>
+          </button>
+          <button type="button" id="btnScout" class="game-btn btn-scout p-3 flex flex-col items-center justify-center text-center min-h-[88px]">
+            <span class="text-2xl leading-none mb-1.5" aria-hidden="true">🐾</span>
+            <span class="font-display font-bold text-sm leading-tight">Scout Border</span>
+            <span class="text-[10px] font-semibold opacity-90 mt-0.5">+Territory</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="btnKalahariPing" class="game-btn btn-ping flex-1 py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-bold tracking-wide">
+            <span>📡</span><span>Kalahari Ping (QA Check)</span>
+          </button>
+          <button type="button" id="btnReset" class="game-btn bg-[#f5dfb8] hover:bg-[#edd09c] text-[#2b1d16] py-2.5 px-3.5 text-xs font-bold shadow-[0_4px_0_#7d6346]" title="Reset Prototype State">Reset</button>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#2b1d16] bg-[#fffaf0] p-3 shadow-[0_4px_0_rgba(43,29,22,0.12)]">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-display font-bold text-sm text-[#2b1d16] flex items-center gap-1.5"><span>📜</span><span>Kalahari Dispatch</span></h2>
+            <button type="button" id="jumpDispatchBtn" class="text-[10px] font-bold uppercase tracking-wider text-[#a64625] hover:underline">View All</button>
+          </div>
+          <div id="miniDispatchList" class="space-y-1.5 max-h-36 overflow-y-auto scroll-clean pr-1"></div>
+        </div>
+      </section>
+
+      <section id="tabDispatch" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-display font-bold text-lg text-[#2b1d16]">Kalahari Dispatch</h2>
+            <p class="text-xs text-[#694d3c]">Chronicle of Whiskers clan drama &amp; QA pings.</p>
+          </div>
+          <button type="button" id="btnClearLog" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#e8d1aa] border border-[#2b1d16]/40 text-[#2b1d16]">Clear</button>
+        </div>
+        <div id="fullDispatchList" class="space-y-2"></div>
+      </section>
+
+      <section id="tabBuild" class="hidden space-y-3">
+        <div class="rounded-2xl border-2 border-[#2b1d16] bg-[#fffaf0] p-3.5 shadow-[0_4px_0_rgba(43,29,22,0.12)] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-[#2b1d16]">Build &amp; Pipeline Info</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-400">HELLO WORLD</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <div class="flex justify-between items-center py-1.5 border-b border-[#2b1d16]/10"><span class="text-[#694d3c] font-medium">Bundle ID</span><code class="font-mono font-bold text-[#2b1d16] bg-[#f5dfb8]/60 px-2 py-0.5 rounded">com.kalahari.manor</code></div>
+            <div class="flex justify-between items-center py-1.5 border-b border-[#2b1d16]/10"><span class="text-[#694d3c] font-medium">Version</span><span class="font-bold text-[#2b1d16]">v0.1.0-alpha #1</span></div>
+            <div class="flex justify-between items-center py-1.5 border-b border-[#2b1d16]/10"><span class="text-[#694d3c] font-medium">Detected Platform</span><span id="infoPlatform" class="font-bold text-[#2b1d16]">—</span></div>
+            <div class="flex justify-between items-center py-1.5 border-b border-[#2b1d16]/10"><span class="text-[#694d3c] font-medium">Viewport</span><span id="infoViewport" class="font-bold text-[#2b1d16]">—</span></div>
+            <div class="flex justify-between items-center py-1.5 border-b border-[#2b1d16]/10"><span class="text-[#694d3c] font-medium">iOS TestFlight</span><span class="font-bold text-emerald-700">Ready (Internal • 1 Tester)</span></div>
+            <div class="flex justify-between items-center py-1.5"><span class="text-[#694d3c] font-medium">Play Internal</span><span class="font-bold text-emerald-700">Ready (Sideload APK / Alpha)</span></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border-2 border-[#2b1d16] bg-[#2b1d16] text-[#fde4a8] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm">Two-Person QA Report</h3>
+            <span class="text-[10px] text-[#f5dfb8]/70">Samsung + iPhone</span>
+          </div>
+          <pre id="qaReportPreview" class="text-[10px] leading-relaxed bg-[#1c130f] p-2.5 rounded-xl border border-[#f0a830]/25 overflow-x-auto whitespace-pre-wrap font-mono text-[#f5dfb8]"></pre>
+          <button type="button" id="btnCopyReport" class="game-btn btn-forage w-full py-2.5 text-xs font-bold flex items-center justify-center gap-2">
+            <span>📋</span><span id="copyBtnText">Copy QA Report to Clipboard</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="shrink-0 bg-[#2b1d16] border-t-2 border-[#f0a830]/35 px-2 pt-2 pb-2.5 grid grid-cols-3 gap-1.5" aria-label="Main navigation">
+      <button type="button" data-tab="Burrow" class="nav-tab active-tab rounded-xl py-1.5 px-2 flex flex-col items-center justify-center transition-colors bg-[#f0a830] text-[#2b1d16]">
+        <span class="text-base leading-none">🏜️</span><span class="text-[10px] font-bold mt-1">Burrow</span>
+      </button>
+      <button type="button" data-tab="Dispatch" class="nav-tab rounded-xl py-1.5 px-2 flex flex-col items-center justify-center transition-colors text-[#f5dfb8]/75 hover:text-[#fde4a8]">
+        <span class="text-base leading-none">📜</span><span class="text-[10px] font-bold mt-1">Dispatch Log</span>
+      </button>
+      <button type="button" data-tab="Build" class="nav-tab rounded-xl py-1.5 px-2 flex flex-col items-center justify-center transition-colors text-[#f5dfb8]/75 hover:text-[#fde4a8]">
+        <span class="text-base leading-none">⚙️</span><span class="text-[10px] font-bold mt-1">Build Info</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 px-3.5 py-2 rounded-full bg-[#2b1d16] text-[#fde4a8] text-xs font-bold border border-[#f0a830]/60 shadow-xl opacity-0 transition-opacity duration-200 z-50 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BUILD_VERSION = 'v0.1.0-alpha #1';
+      const BUNDLE_ID = 'com.kalahari.manor';
+
+      function nowStamp() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      const DEFAULT_STATE = {
+        food: 24,
+        morale: 78,
+        territory: 3,
+        day: 1,
+        actions: 0,
+        status: 'Vigilant',
+        sentry: 'Steady',
+        logs: [
+          { id: 1, tag: 'ARRIVAL', tone: 'gold', time: nowStamp(), text: 'Flower emerges at sunrise. The Whiskers claim Kuruman Main Burrow.' },
+          { id: 2, tag: 'RIVALS', tone: 'alert', time: nowStamp(), text: 'Lazuli scouts spotted along the dry riverbed. Keep eyes sharp.' }
+        ]
+      };
+
+      let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let nextLogId = 3;
+
+      const FORAGE_EVENTS = [
+        'Foraging party unearths a fat scorpion nest beneath the acacia.',
+        'Two yearlings dig up a jackpot of fat grubs—Flower approves.',
+        'Sand-diving beetle haul keeps the pups quiet until dusk.',
+        'A brief scuffle with a beetle ends in a well-fed victory.'
+      ];
+      const GUARD_EVENTS = [
+        'Sentry spots a martial eagle shadow early—everyone dives cleanly!',
+        'High-perch alarm call rattles the clan back into formation.',
+        'Calm afternoon watch restores Whiskers confidence across the mound.',
+        'A roving male watches from afar, then retreats from the sentry line.'
+      ];
+      const SCOUT_EVENTS = [
+        'Border patrol marks fresh dunes near Commando territory.',
+        'Whiskers claim a shaded burrow pocket west of the ridge.',
+        'Lazuli sentries hiss across the brush, but Whiskers hold ground.',
+        'Roving male sighted near the southern dune—intentions unknown.'
+      ];
+
+      function detectPlatform() {
+        const ua = navigator.userAgent || '';
+        if (/android/i.test(ua)) return 'Android';
+        if (/iPad|iPhone|iPod/i.test(ua)) return 'iOS';
+        return 'Desktop';
+      }
+      function getViewportText() { return window.innerWidth + '×' + window.innerHeight + 'px'; }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('opacity-0'), 1900);
+      }
+
+      function spawnPopup(text) {
+        const card = document.getElementById('burrowCard');
+        const pop = document.createElement('div');
+        pop.className = 'floating-popup';
+        pop.textContent = text;
+        pop.style.left = (35 + Math.random() * 30) + '%';
+        pop.style.top = '58%';
+        card.appendChild(pop);
+        card.classList.remove('card-hit');
+        void card.offsetWidth;
+        card.classList.add('card-hit');
+        setTimeout(() => pop.remove(), 1080);
+      }
+
+      function addLog(tag, text, tone) {
+        state.logs.unshift({ id: nextLogId++, tag, text, tone: tone || 'normal', time: nowStamp() });
+        if (state.logs.length > 40) state.logs.pop();
+      }
+      function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      function updateStatusFromStats() {
+        if (state.morale >= 88) {
+          state.status = 'Thriving';
+          state.sentry = 'Razor Sharp';
+        } else if (state.morale >= 65) {
+          state.status = 'Vigilant';
+          state.sentry = 'Steady';
+        } else {
+          state.status = 'On Edge';
+          state.sentry = 'Strained';
+        }
+      }
+
+      function buildReportText() {
+        return [
+          'Kalahari Manor — QA Ping Report',
+          '--------------------------------',
+          'Bundle ID : ' + BUNDLE_ID,
+          'Build     : ' + BUILD_VERSION,
+          'Platform  : ' + detectPlatform(),
+          'Viewport  : ' + getViewportText(),
+          'Timestamp : ' + new Date().toISOString(),
+          'Clan State: Day ' + state.day + ' | Food ' + state.food + ' | Morale ' + state.morale + '% | Territory ' + state.territory,
+          'Actions   : ' + state.actions
+        ].join('\n');
+      }
+
+      function renderLogs(container, list) {
+        container.innerHTML = '';
+        if (!list.length) {
+          container.innerHTML = '<div class="text-xs text-[#694d3c] italic py-3 text-center">No dispatches yet. Tap an action to stir up the Kalahari.</div>';
+          return;
+        }
+        list.forEach((entry) => {
+          const badgeStyle = entry.tone === 'alert'
+            ? 'bg-[#d96b43] text-white'
+            : entry.tone === 'good'
+            ? 'bg-[#5c7a52] text-white'
+            : entry.tone === 'ping'
+            ? 'bg-[#2b1d16] text-[#fde4a8]'
+            : 'bg-[#f0a830] text-[#2b1d16]';
+          const row = document.createElement('div');
+          row.className = 'rounded-xl border border-[#2b1d16]/15 bg-[#fff5e2] px-2.5 py-2 text-xs';
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-2 mb-0.5">' +
+              '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider ' + badgeStyle + '">' + entry.tag + '</span>' +
+              '<span class="text-[10px] font-mono text-[#694d3c]/80">' + entry.time + '</span>' +
+            '</div>' +
+            '<p class="text-[#2b1d16] leading-snug font-medium">' + entry.text + '</p>';
+          container.appendChild(row);
+        });
+      }
+
+      function render() {
+        updateStatusFromStats();
+        document.getElementById('resFood').textContent = state.food;
+        document.getElementById('resMorale').textContent = state.morale + '%';
+        document.getElementById('resTerritory').textContent = state.territory;
+        document.getElementById('dayCount').textContent = state.day;
+        document.getElementById('actionCount').textContent = state.actions;
+        document.getElementById('sentryLevel').textContent = state.sentry;
+
+        const statusBadge = document.getElementById('clanStatusBadge');
+        statusBadge.textContent = state.status;
+        statusBadge.className =
+          'absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-white text-[10px] font-bold uppercase tracking-wider border border-[#2b1d16] shadow-sm ' +
+          (state.status === 'Thriving' ? 'bg-emerald-600' : state.status === 'Vigilant' ? 'bg-amber-600' : 'bg-[#b04322]');
+
+        renderLogs(document.getElementById('miniDispatchList'), state.logs.slice(0, 4));
+        renderLogs(document.getElementById('fullDispatchList'), state.logs);
+
+        const plat = detectPlatform();
+        document.getElementById('deviceLabel').textContent = plat;
+        document.getElementById('infoPlatform').textContent = plat;
+        document.getElementById('infoViewport').textContent = getViewportText();
+        document.getElementById('qaReportPreview').textContent = buildReportText();
+      }
+
+      function bumpTurn() {
+        state.actions += 1;
+        if (state.actions % 3 === 0) state.day += 1;
+      }
+
+      document.getElementById('btnForage').addEventListener('click', () => {
+        const gain = 4 + Math.floor(Math.random() * 5);
+        state.food += gain;
+        state.morale = Math.min(100, state.morale + 1);
+        bumpTurn();
+        addLog('FORAGE', randomItem(FORAGE_EVENTS) + ' (+' + gain + ' Food)', 'good');
+        spawnPopup('+' + gain + ' Food 🦂');
+        render();
+      });
+      document.getElementById('btnGuard').addEventListener('click', () => {
+        const moraleGain = 4 + Math.floor(Math.random() * 5);
+        state.morale = Math.min(100, state.morale + moraleGain);
+        bumpTurn();
+        addLog('SENTRY', randomItem(GUARD_EVENTS) + ' (+' + moraleGain + '% Morale)', 'good');
+        spawnPopup('+' + moraleGain + '% Morale ☀️');
+        render();
+      });
+      document.getElementById('btnScout').addEventListener('click', () => {
+        state.territory += 1;
+        if (state.food >= 2) state.food -= 2;
+        bumpTurn();
+        addLog('SCOUT', randomItem(SCOUT_EVENTS) + ' (+1 Territory)', 'alert');
+        spawnPopup('+1 Territory 🐾');
+        render();
+      });
+      document.getElementById('btnKalahariPing').addEventListener('click', () => {
+        const plat = detectPlatform();
+        const vp = getViewportText();
+        addLog('QA PING', 'Ping received from ' + plat + ' (' + vp + ') • ' + state.actions + ' session actions logged.', 'ping');
+        spawnPopup('📡 Ping Logged!');
+        showToast('QA Ping logged for ' + plat);
+        render();
+      });
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state.logs[0].time = nowStamp();
+        state.logs[1].time = nowStamp();
+        showToast('Prototype state reset');
+        render();
+      });
+      document.getElementById('btnClearLog').addEventListener('click', () => {
+        state.logs = [];
+        addLog('SYSTEM', 'Dispatch log cleared by tester.', 'ping');
+        render();
+      });
+
+      document.getElementById('btnCopyReport').addEventListener('click', () => {
+        const text = buildReportText();
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
+        document.body.removeChild(area);
+        showToast(copied ? 'QA Report copied!' : 'Copy unavailable on this browser');
+        const btnText = document.getElementById('copyBtnText');
+        btnText.textContent = copied ? 'Copied!' : 'Copy QA Report to Clipboard';
+        setTimeout(() => { btnText.textContent = 'Copy QA Report to Clipboard'; }, 1600);
+      });
+
+      function switchTab(tabName) {
+        ['Burrow', 'Dispatch', 'Build'].forEach((name) => {
+          const panel = document.getElementById('tab' + name);
+          if (panel) panel.classList.toggle('hidden', name !== tabName);
+        });
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('bg-[#f0a830]', active);
+          btn.classList.toggle('text-[#2b1d16]', active);
+          btn.classList.toggle('text-[#f5dfb8]/75', !active);
+        });
+        document.getElementById('mainViewport').scrollTop = 0;
+        if (tabName === 'Build') render();
+      }
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      document.getElementById('jumpDispatchBtn').addEventListener('click', () => switchTab('Dispatch'));
+      window.addEventListener('resize', () => {
+        document.getElementById('infoViewport').textContent = getViewportText();
+        document.getElementById('qaReportPreview').textContent = buildReportText();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
