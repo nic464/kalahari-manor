@@ -1,0 +1,32 @@
+name: Design Spec Handoff
+description: Implementation-ready game design spec for GitHub Copilot
+labels: ["design-spec", "copilot-ready"]
+body:
+  - type: textarea
+    id: fantasy
+    attributes:
+      label: Manor Fantasy & Player Beat
+      description: Why this matters to the Whiskers clan / rivalry tension.
+    validations:
+      required: true
+  - type: textarea
+    id: mechanics
+    attributes:
+      label: Mechanics & Balance Rules
+      description: State changes, formulas, timers, edge cases.
+    validations:
+      required: true
+  - type: textarea
+    id: mobile_ux
+    attributes:
+      label: Mobile UX & Viewport Constraints
+      description: Touch targets, portrait layout, safe areas, PWA behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria & QA Checklist
+      description: Concrete checks for CI + Samsung/iPhone testing.
+    validations:
+      required: true
